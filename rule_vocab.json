@@ -1,0 +1,30 @@
+{
+  "schema_version": "examyar.single_strong.two_gate.v9",
+  "supported_rules": [
+    "AAS",
+    "ALTITUDE_DEFINITION",
+    "ANGLE_ADDITION",
+    "ANGLE_BISECTOR_DEFINITION",
+    "ASA",
+    "CPCTC",
+    "EQUILATERAL_TRIANGLE",
+    "ISOSCELES_BASE_ANGLES",
+    "MIDPOINT_DEFINITION",
+    "PARALLEL_ALTERNATE_INTERIOR",
+    "PARALLEL_CORRESPONDING",
+    "PARALLEL_TRANSVERSAL_ANGLES",
+    "PARALLEL_TRANSVERSAL_CONVERSE",
+    "PERPENDICULAR_BISECTOR_DEFINITION",
+    "PERPENDICULAR_RIGHT_ANGLE",
+    "REFLEXIVE_PROPERTY",
+    "RHA",
+    "RHS",
+    "SAS",
+    "SEGMENT_ADDITION",
+    "SSS",
+    "SYMMETRY",
+    "TRANSITIVE_PROPERTY",
+    "VERTICAL_ANGLES"
+  ],
+  "transversal_marker": "unary w ∦ only; binary w ∦ a is not a marker"
+}
