@@ -871,7 +871,7 @@ if __name__ == "__main__":
 
     _kwargs: dict[str, Any] = {
         "host": HOST,
-        "port": PORT,
+        "port": int(os.getenv("PORT", PORT)),
         "log_level": os.getenv("EXAMYAR_UVICORN_LOG_LEVEL", "info"),
         "access_log": True,
         "proxy_headers": TRUST_PROXY,
@@ -882,5 +882,6 @@ if __name__ == "__main__":
         _kwargs["ssl_certfile"] = SSL_CERTFILE
         _kwargs["ssl_keyfile"] = SSL_KEYFILE
     uvicorn.run(app, **_kwargs)
+
 
 
