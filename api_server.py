@@ -1,4 +1,4 @@
-"""ExamYar local AI API server.
+﻿"""ExamYar local AI API server.
 
 Wraps the existing, verified Single-Strong GNN engine in ``inference_api.py``
 (``ExamYarSingleStrong`` loaded once from ``examyar_single_strong_best.pt``)
@@ -103,8 +103,8 @@ def _resolve_api_key() -> str:
 
 API_KEY = _resolve_api_key()
 
-HOST = os.getenv("EXAMYAR_HOST", "127.0.0.1")
-PORT = int(os.getenv("EXAMYAR_PORT", "8000"))
+HOST = os.getenv("EXAMYAR_HOST", "0.0.0.0")  # Render injects PORT and expects 0.0.0.0; local still uses EXAMYAR_HOST=127.0.0.1
+PORT = int(os.getenv("PORT", os.getenv("EXAMYAR_PORT", "8000")))  # Render sets PORT env var
 MAX_PENDING = max(1, int(os.getenv("EXAMYAR_MAX_QUEUE", "4")))
 REQUEST_TIMEOUT = float(os.getenv("EXAMYAR_REQUEST_TIMEOUT_SECONDS", "30"))
 BATCH_TIMEOUT = float(os.getenv("EXAMYAR_BATCH_TIMEOUT_SECONDS", "180"))
@@ -606,13 +606,13 @@ def _chat_reply(ia, question: dict[str, Any] | None, proof_dag: dict[str, Any] |
     if question is not None and proof_dag is not None:
         row = _public_result(ia, question, proof_dag, include_diagnostics)
         if row["prediction"]:
-            answer = ("نتیجهٔ بررسی اثبات: درست (True). مدل GNN محلی و ممیزی نمادین، این اثبات را تأیید کردند.")
+            answer = ("Ù†ØªÛŒØ¬Ù‡Ù” Ø¨Ø±Ø±Ø³ÛŒ Ø§Ø«Ø¨Ø§Øª: Ø¯Ø±Ø³Øª (True). Ù…Ø¯Ù„ GNN Ù…Ø­Ù„ÛŒ Ùˆ Ù…Ù…ÛŒØ²ÛŒ Ù†Ù…Ø§Ø¯ÛŒÙ†ØŒ Ø§ÛŒÙ† Ø§Ø«Ø¨Ø§Øª Ø±Ø§ ØªØ£ÛŒÛŒØ¯ Ú©Ø±Ø¯Ù†Ø¯.")
         else:
-            answer = "نتیجهٔ بررسی اثبات: نادرست (False)."
+            answer = "Ù†ØªÛŒØ¬Ù‡Ù” Ø¨Ø±Ø±Ø³ÛŒ Ø§Ø«Ø¨Ø§Øª: Ù†Ø§Ø¯Ø±Ø³Øª (False)."
             if row.get("message_fa"):
                 answer += " " + str(row["message_fa"])
             if row.get("first_invalid_step"):
-                answer += f" (گام مشکل‌دار: {row['first_invalid_step']})"
+                answer += f" (Ú¯Ø§Ù… Ù…Ø´Ú©Ù„â€ŒØ¯Ø§Ø±: {row['first_invalid_step']})"
         reply: dict[str, Any] = {
             "kind": "proof_verdict",
             "answer": answer,
@@ -628,10 +628,10 @@ def _chat_reply(ia, question: dict[str, Any] | None, proof_dag: dict[str, Any] |
     # Honest capability notice: the deployed model is a GNN classifier, not a text generator.
     return {
         "kind": "capability_notice",
-        "answer": ("مدل مستقر روی این سرور یک شبکهٔ عصبی گرافی (GNN) برای بررسی اثبات‌های هندسی است و "
-                   "خروجی آن حکم درست/نادرست (Boolean) همراه با تشخیص گام خطاست؛ این مدل تولیدکنندهٔ "
-                   "متن آزاد نیست. برای دریافت پاسخ واقعی مدل، فیلدهای ساختاریافتهٔ question و proof_dag "
-                   "را همراه درخواست بفرستید یا همان JSON را در پیام قرار دهید."),
+        "answer": ("Ù…Ø¯Ù„ Ù…Ø³ØªÙ‚Ø± Ø±ÙˆÛŒ Ø§ÛŒÙ† Ø³Ø±ÙˆØ± ÛŒÚ© Ø´Ø¨Ú©Ù‡Ù” Ø¹ØµØ¨ÛŒ Ú¯Ø±Ø§ÙÛŒ (GNN) Ø¨Ø±Ø§ÛŒ Ø¨Ø±Ø±Ø³ÛŒ Ø§Ø«Ø¨Ø§Øªâ€ŒÙ‡Ø§ÛŒ Ù‡Ù†Ø¯Ø³ÛŒ Ø§Ø³Øª Ùˆ "
+                   "Ø®Ø±ÙˆØ¬ÛŒ Ø¢Ù† Ø­Ú©Ù… Ø¯Ø±Ø³Øª/Ù†Ø§Ø¯Ø±Ø³Øª (Boolean) Ù‡Ù…Ø±Ø§Ù‡ Ø¨Ø§ ØªØ´Ø®ÛŒØµ Ú¯Ø§Ù… Ø®Ø·Ø§Ø³ØªØ› Ø§ÛŒÙ† Ù…Ø¯Ù„ ØªÙˆÙ„ÛŒØ¯Ú©Ù†Ù†Ø¯Ù‡Ù” "
+                   "Ù…ØªÙ† Ø¢Ø²Ø§Ø¯ Ù†ÛŒØ³Øª. Ø¨Ø±Ø§ÛŒ Ø¯Ø±ÛŒØ§ÙØª Ù¾Ø§Ø³Ø® ÙˆØ§Ù‚Ø¹ÛŒ Ù…Ø¯Ù„ØŒ ÙÛŒÙ„Ø¯Ù‡Ø§ÛŒ Ø³Ø§Ø®ØªØ§Ø±ÛŒØ§ÙØªÙ‡Ù” question Ùˆ proof_dag "
+                   "Ø±Ø§ Ù‡Ù…Ø±Ø§Ù‡ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø¨ÙØ±Ø³ØªÛŒØ¯ ÛŒØ§ Ù‡Ù…Ø§Ù† JSON Ø±Ø§ Ø¯Ø± Ù¾ÛŒØ§Ù… Ù‚Ø±Ø§Ø± Ø¯Ù‡ÛŒØ¯."),
         "verdict": None,
         "error_type": None,
         "first_invalid_step": None,
@@ -882,3 +882,4 @@ if __name__ == "__main__":
         _kwargs["ssl_certfile"] = SSL_CERTFILE
         _kwargs["ssl_keyfile"] = SSL_KEYFILE
     uvicorn.run(app, **_kwargs)
+
