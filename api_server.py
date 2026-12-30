@@ -111,7 +111,7 @@ BATCH_TIMEOUT = float(os.getenv("EXAMYAR_BATCH_TIMEOUT_SECONDS", "180"))
 RATE_LIMIT = int(os.getenv("EXAMYAR_RATE_LIMIT_PER_MINUTE", "60"))
 RATE_WINDOW = 60.0
 MAX_BODY_BYTES = int(os.getenv("EXAMYAR_MAX_BODY_BYTES", str(2 * 1024 * 1024)))
-TRUST_PROXY = os.getenv("EXAMYAR_TRUST_PROXY", "0").strip().lower() in ("1", "true", "yes", "on")
+TRUST_PROXY = os.getenv("EXAMYAR_TRUST_PROXY", "1").strip().lower() in ("1", "true", "yes", "on")  # Render sits behind a proxy; default trust on
 CORS_ORIGINS = [o.strip() for o in os.getenv("EXAMYAR_CORS_ORIGINS", "").split(",") if o.strip()]
 MAX_BATCH_ITEMS = 40
 SSL_CERTFILE = os.getenv("EXAMYAR_SSL_CERTFILE", "").strip() or None
@@ -877,9 +877,10 @@ if __name__ == "__main__":
         "proxy_headers": TRUST_PROXY,
     }
     if TRUST_PROXY:
-        _kwargs["forwarded_allow_ips"] = "127.0.0.1"
+        _kwargs["forwarded_allow_ips"] = "0.0.0.0/0"  # Render injects proxy headers
     if SSL_CERTFILE and SSL_KEYFILE:
         _kwargs["ssl_certfile"] = SSL_CERTFILE
         _kwargs["ssl_keyfile"] = SSL_KEYFILE
     uvicorn.run(app, **_kwargs)
+
 
